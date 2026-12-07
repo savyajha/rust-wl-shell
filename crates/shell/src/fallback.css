@@ -1,7 +1,10 @@
 /* Fallbacks for the named colours the shell uses, below the GTK theme's own (at GTK's
    fallback priority, style.rs): the accent as GTK's, and libadwaita 1.9's dark dialog,
    error, destructive, popover and view colours. A theme or a gtk.css (matugen's, for one) defining any
-   of them wins. */
+   of them wins. GTK's own theme stopped defining accent_color in 4.24; it is now the
+   desktop's accent setting (gtk-accent-color), defined only where the desktop sets one, so
+   it has a fallback here too: GTK 4.22's, Adwaita's blue. */
+@define-color accent_color #3584e4;
 @define-color accent_bg_color @accent_color;
 @define-color accent_fg_color white;
 @define-color dialog_bg_color #36363a;
