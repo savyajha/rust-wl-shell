@@ -281,9 +281,12 @@ pkgs.testers.runNixOSTest {
         print(machine.succeed(LOG))
         retry(lambda _: "Campus" in machine.succeed("nmcli -t -f SSID device wifi list"), 30)
         other_networks()
-        wait_for_tree(has("radio button", "Campus"), "the networks in range")
-        rows = [n for r, n in tree() if r == "radio button"]
-        assert {"Home", "Cafe", "Campus"} <= set(rows), rows
+        # All three in one reading of the tree: the list is rebuilt as scans come in, and
+        # a second reading could catch it half-built.
+        wait_for_tree(
+            lambda t: {"Home", "Cafe", "Campus"} <= {n for r, n in t if r == "radio button"},
+            "the networks in range",
+        )
         machine.send_monitor_command(f"screendump {machine.out_dir}/wifi-others.ppm gpu 0")
 
     with subtest("many networks: the list scrolls, and the popover fits the output"):
@@ -365,7 +368,9 @@ pkgs.testers.runNixOSTest {
         # A click on the bar (the shown workspace's pill): niri gives the bar the keyboard
         # only if the press left it asking for it.
         runs, _ = pills()
-        click_pill(next(run for run in runs if run[2]))
+        shown = next((run for run in runs if run[2]), None)
+        assert shown, f"no shown workspace's pill (in the accent) among {runs}"
+        click_pill(shown)
         typing_reaches_the_window("after-drag-off")
 
     with subtest("a banner over a popover: its x dismisses it"):
